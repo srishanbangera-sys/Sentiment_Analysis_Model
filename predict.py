@@ -1,0 +1,142 @@
+# ============================================================
+# EMOTION DETECTION - PREDICTION
+# ============================================================
+
+
+# Import TensorFlow.
+# Used to load our trained LSTM model.
+import tensorflow as tf
+
+
+# Import pickle.
+# Used to load the tokenizer and emotion mapping.
+import pickle
+
+
+# ============================================================
+# 1. LOAD TRAINED MODEL
+# ============================================================
+
+model = tf.keras.models.load_model(
+    "emotion_lstm_model.keras"
+)
+
+
+# ============================================================
+# 2. LOAD TOKENIZER
+# ============================================================
+
+with open("tokenizer.pkl", "rb") as file:
+
+    tokenizer = pickle.load(file)
+
+
+# ============================================================
+# 3. LOAD EMOTION MAPPING
+# ============================================================
+
+with open("emotion_mapping.pkl", "rb") as file:
+
+    emotion_to_number = pickle.load(file)
+
+
+# ============================================================
+# 4. CREATE REVERSE MAPPING
+# ============================================================
+
+# Our model predicts a number.
+#
+# Example:
+#
+# 0 → anger
+# 1 → fear
+# 2 → joy
+#
+# We need to convert the number back
+# into the emotion name.
+
+number_to_emotion = {
+    number: emotion
+    for emotion, number in emotion_to_number.items()
+}
+
+
+# ============================================================
+# 5. MAXIMUM SENTENCE LENGTH
+# ============================================================
+
+MAX_LENGTH = 50
+
+
+# ============================================================
+# 6. GET TEXT FROM USER
+# ============================================================
+
+text = input("\nEnter a sentence: ")
+
+
+# ============================================================
+# 7. TOKENIZE THE TEXT
+# ============================================================
+
+sequence = tokenizer.texts_to_sequences(
+    [text]
+)
+
+
+# ============================================================
+# 8. PAD THE SEQUENCE
+# ============================================================
+
+padded_sequence = tf.keras.preprocessing.sequence.pad_sequences(
+    sequence,
+    maxlen=MAX_LENGTH,
+    padding="post",
+    truncating="post"
+)
+
+
+# ============================================================
+# 9. MAKE PREDICTION
+# ============================================================
+
+prediction = model.predict(
+    padded_sequence,
+    verbose=0
+)
+
+
+# ============================================================
+# 10. FIND THE PREDICTED EMOTION
+# ============================================================
+
+predicted_number = prediction.argmax(
+    axis=1
+)[0]
+
+
+predicted_emotion = number_to_emotion[
+    predicted_number
+]
+
+
+# ============================================================
+# 11. GET CONFIDENCE
+# ============================================================
+
+confidence = prediction[0][
+    predicted_number
+] * 100
+
+
+# ============================================================
+# 12. DISPLAY RESULT
+# ============================================================
+
+print("\n===================================")
+
+print("Predicted Emotion:", predicted_emotion)
+
+print("Confidence:", round(confidence, 2), "%")
+
+print("===================================")

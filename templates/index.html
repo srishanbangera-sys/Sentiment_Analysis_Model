@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+    <title>Emotion Detection using LSTM</title>
+
+
+    <!-- Connect Flask static CSS file -->
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+</head>
+
+
+<body>
+
+
+<div class="container">
+
+
+    <!-- =====================================================
+         PAGE TITLE
+         ===================================================== -->
+
+    <h1>
+        Emotion Detection
+    </h1>
+
+
+    <p class="subtitle">
+        NLP Emotion Classification using LSTM
+    </p>
+
+
+    <!-- =====================================================
+         INPUT CARD
+         ===================================================== -->
+
+    <div class="card">
+
+
+        <form method="POST">
+
+
+            <label>
+
+                Enter a sentence
+
+            </label>
+
+
+            <br><br>
+
+
+            <textarea
+                name="text"
+                rows="6"
+                placeholder="Example: I am very happy today because I got my dream job..."
+                required
+            >{{ text }}</textarea>
+
+
+            <br>
+
+
+            <button type="submit">
+
+                Detect Emotion
+
+            </button>
+
+
+        </form>
+
+
+        <!-- =================================================
+             RESULT
+             ================================================= -->
+
+        {% if emotion %}
+
+        <div class="result">
+
+
+            <h2>
+                Prediction Result
+            </h2>
+
+
+            <p class="emotion">
+
+                {{ emotion }}
+
+            </p>
+
+
+            <p class="confidence">
+
+                Confidence:
+                <strong>{{ confidence }}%</strong>
+
+            </p>
+
+
+        </div>
+
+        {% endif %}
+
+
+    </div>
+
+
+    <!-- =====================================================
+         SUPPORTED EMOTIONS
+         ===================================================== -->
+
+    <div class="emotions">
+
+
+        <h2>
+            Supported Emotions
+        </h2>
+
+
+        <div class="emotion-list">
+
+
+            <div class="emotion-item">
+                Anger
+            </div>
+
+
+            <div class="emotion-item">
+                Fear
+            </div>
+
+
+            <div class="emotion-item">
+                Joy
+            </div>
+
+
+            <div class="emotion-item">
+                Love
+            </div>
+
+
+            <div class="emotion-item">
+                Sadness
+            </div>
+
+
+            <div class="emotion-item">
+                Surprise
+            </div>
+
+
+        </div>
+
+
+    </div>
+
+
+</div>
+
+
+</body>
+
+</html>
+

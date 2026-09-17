@@ -1,0 +1,182 @@
+# ============================================================
+# EMOTION DETECTION - FLASK APPLICATION
+# ============================================================
+
+
+# Import Flask.
+# Flask is used to create our web application.
+from flask import Flask, render_template, request
+
+
+# Import TensorFlow.
+# Used to load our trained LSTM model.
+import tensorflow as tf
+
+
+# Import pickle.
+# Used to load the tokenizer and emotion mapping.
+import pickle
+
+
+# ============================================================
+# 1. CREATE FLASK APPLICATION
+# ============================================================
+
+app = Flask(__name__)
+
+
+# ============================================================
+# 2. LOAD TRAINED MODEL
+# ============================================================
+
+model = tf.keras.models.load_model(
+    "emotion_lstm_model.keras"
+)
+
+
+# ============================================================
+# 3. LOAD TOKENIZER
+# ============================================================
+
+with open("tokenizer.pkl", "rb") as file:
+
+    tokenizer = pickle.load(file)
+
+
+# ============================================================
+# 4. LOAD EMOTION MAPPING
+# ============================================================
+
+with open("emotion_mapping.pkl", "rb") as file:
+
+    emotion_to_number = pickle.load(file)
+
+
+# ============================================================
+# 5. CREATE REVERSE MAPPING
+# ============================================================
+
+# Convert:
+#
+# emotion → number
+#
+# into:
+#
+# number → emotion
+
+number_to_emotion = {
+    number: emotion
+    for emotion, number in emotion_to_number.items()
+}
+
+
+# ============================================================
+# 6. MAXIMUM SENTENCE LENGTH
+# ============================================================
+
+MAX_LENGTH = 50
+
+
+# ============================================================
+# 7. HOME PAGE
+# ============================================================
+
+@app.route("/", methods=["GET", "POST"])
+def home():
+
+    # Store the user's text.
+    text = ""
+
+    # Store the predicted emotion.
+    emotion = None
+
+    # Store confidence.
+    confidence = None
+
+
+    # ========================================================
+    # WHEN USER SUBMITS TEXT
+    # ========================================================
+
+    if request.method == "POST":
+
+        # Get text from the HTML form.
+        text = request.form["text"]
+
+
+        # ====================================================
+        # TOKENIZATION
+        # ====================================================
+
+        sequence = tokenizer.texts_to_sequences(
+            [text]
+        )
+
+
+        # ====================================================
+        # PADDING
+        # ====================================================
+
+        padded_sequence = tf.keras.preprocessing.sequence.pad_sequences(
+            sequence,
+            maxlen=MAX_LENGTH,
+            padding="post",
+            truncating="post"
+        )
+
+
+        # ====================================================
+        # PREDICTION
+        # ====================================================
+
+        prediction = model.predict(
+            padded_sequence,
+            verbose=0
+        )
+
+
+        # ====================================================
+        # FIND PREDICTED EMOTION
+        # ====================================================
+
+        predicted_number = prediction.argmax(
+            axis=1
+        )[0]
+
+
+        emotion = number_to_emotion[
+            predicted_number
+        ]
+
+
+        # ====================================================
+        # CALCULATE CONFIDENCE
+        # ====================================================
+
+        confidence = round(
+            prediction[0][predicted_number] * 100,
+            2
+        )
+
+
+    # ========================================================
+    # SEND DATA TO HTML
+    # ========================================================
+
+    return render_template(
+        "index.html",
+        text=text,
+        emotion=emotion,
+        confidence=confidence
+    )
+
+
+# ============================================================
+# 8. START FLASK APPLICATION
+# ============================================================
+
+if __name__ == "__main__":
+
+    app.run(debug=True, port = 5002)
+
+
