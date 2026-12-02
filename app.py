@@ -101,7 +101,11 @@ def home():
     if request.method == "POST":
 
         # Get text from the HTML form.
-        text = request.form["text"]
+        text = request.form.get("text", "").strip()
+        if not text:
+            return render_template(
+                "index.html", text=text, emotion=None, confidence=None
+            ), 400
 
 
         # ====================================================
@@ -177,6 +181,6 @@ def home():
 
 if __name__ == "__main__":
 
-    app.run(debug=True, port = 5002)
+    app.run(port=5002)
 
 
