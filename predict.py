@@ -72,7 +72,9 @@ MAX_LENGTH = 50
 # 6. GET TEXT FROM USER
 # ============================================================
 
-text = input("\nEnter a sentence: ")
+text = input("\nEnter a sentence: ").strip()
+if not text:
+    raise SystemExit("Please enter a non-empty sentence.")
 
 
 # ============================================================
