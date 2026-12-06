@@ -3,6 +3,19 @@
 # ============================================================
 
 
+from pathlib import Path
+
+
+try:
+    text = input("\nEnter a sentence: ").strip()
+except EOFError:
+    raise SystemExit("Please enter a non-empty sentence.") from None
+if not text:
+    raise SystemExit("Please enter a non-empty sentence.")
+
+ARTIFACTS_DIR = Path(__file__).resolve().parent
+
+
 # Import TensorFlow.
 # Used to load our trained LSTM model.
 import tensorflow as tf
@@ -18,7 +31,7 @@ import pickle
 # ============================================================
 
 model = tf.keras.models.load_model(
-    "emotion_lstm_model.keras"
+    str(ARTIFACTS_DIR / "emotion_lstm_model.keras")
 )
 
 
@@ -26,7 +39,7 @@ model = tf.keras.models.load_model(
 # 2. LOAD TOKENIZER
 # ============================================================
 
-with open("tokenizer.pkl", "rb") as file:
+with (ARTIFACTS_DIR / "tokenizer.pkl").open("rb") as file:
 
     tokenizer = pickle.load(file)
 
@@ -35,7 +48,7 @@ with open("tokenizer.pkl", "rb") as file:
 # 3. LOAD EMOTION MAPPING
 # ============================================================
 
-with open("emotion_mapping.pkl", "rb") as file:
+with (ARTIFACTS_DIR / "emotion_mapping.pkl").open("rb") as file:
 
     emotion_to_number = pickle.load(file)
 
@@ -66,15 +79,6 @@ number_to_emotion = {
 # ============================================================
 
 MAX_LENGTH = 50
-
-
-# ============================================================
-# 6. GET TEXT FROM USER
-# ============================================================
-
-text = input("\nEnter a sentence: ").strip()
-if not text:
-    raise SystemExit("Please enter a non-empty sentence.")
 
 
 # ============================================================
