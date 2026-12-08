@@ -5,6 +5,8 @@
 
 # Import Flask.
 # Flask is used to create our web application.
+from pathlib import Path
+
 from flask import Flask, render_template, request
 
 
@@ -23,6 +25,7 @@ import pickle
 # ============================================================
 
 app = Flask(__name__)
+ARTIFACTS_DIR = Path(__file__).resolve().parent
 
 
 # ============================================================
@@ -30,7 +33,7 @@ app = Flask(__name__)
 # ============================================================
 
 model = tf.keras.models.load_model(
-    "emotion_lstm_model.keras"
+    str(ARTIFACTS_DIR / "emotion_lstm_model.keras")
 )
 
 
@@ -38,7 +41,7 @@ model = tf.keras.models.load_model(
 # 3. LOAD TOKENIZER
 # ============================================================
 
-with open("tokenizer.pkl", "rb") as file:
+with (ARTIFACTS_DIR / "tokenizer.pkl").open("rb") as file:
 
     tokenizer = pickle.load(file)
 
@@ -47,7 +50,7 @@ with open("tokenizer.pkl", "rb") as file:
 # 4. LOAD EMOTION MAPPING
 # ============================================================
 
-with open("emotion_mapping.pkl", "rb") as file:
+with (ARTIFACTS_DIR / "emotion_mapping.pkl").open("rb") as file:
 
     emotion_to_number = pickle.load(file)
 
