@@ -27,15 +27,6 @@ import pickle
 
 
 # ============================================================
-# 1. LOAD TRAINED MODEL
-# ============================================================
-
-model = tf.keras.models.load_model(
-    str(ARTIFACTS_DIR / "emotion_lstm_model.keras")
-)
-
-
-# ============================================================
 # 2. LOAD TOKENIZER
 # ============================================================
 
@@ -88,6 +79,9 @@ MAX_LENGTH = 50
 sequence = tokenizer.texts_to_sequences(
     [text]
 )
+unknown_token = tokenizer.word_index.get(tokenizer.oov_token)
+if not any(token != unknown_token for token in sequence[0][:MAX_LENGTH]):
+    raise SystemExit("No recognized words in the sentence. Try different wording.")
 
 
 # ============================================================
@@ -106,6 +100,9 @@ padded_sequence = tf.keras.preprocessing.sequence.pad_sequences(
 # 9. MAKE PREDICTION
 # ============================================================
 
+model = tf.keras.models.load_model(
+    str(ARTIFACTS_DIR / "emotion_lstm_model.keras")
+)
 prediction = model.predict(
     padded_sequence,
     verbose=0
