@@ -118,9 +118,9 @@ predicted_number = prediction.argmax(
 )[0]
 
 
-predicted_emotion = number_to_emotion[
-    predicted_number
-]
+predicted_emotion = number_to_emotion.get(predicted_number)
+if predicted_emotion is None:
+    raise SystemExit("The model and emotion mapping do not match. Use artifacts from the same training run.")
 
 
 # ============================================================
