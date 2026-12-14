@@ -3,6 +3,7 @@
 # ============================================================
 
 
+from math import isfinite
 from pathlib import Path
 
 
@@ -112,6 +113,9 @@ prediction = model.predict(
 # ============================================================
 # 10. FIND THE PREDICTED EMOTION
 # ============================================================
+
+if not all(isfinite(float(score)) for score in prediction[0]):
+    raise SystemExit("The model returned invalid scores. Try a different input or model artifact.")
 
 predicted_number = prediction.argmax(
     axis=1
