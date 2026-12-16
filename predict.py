@@ -114,6 +114,9 @@ prediction = model.predict(
 # 10. FIND THE PREDICTED EMOTION
 # ============================================================
 
+if prediction.ndim != 2 or prediction.shape[0] != 1 or prediction.shape[1] == 0:
+    raise SystemExit("The model returned an unexpected output shape. Check the model artifact.")
+
 if not all(isfinite(float(score)) for score in prediction[0]):
     raise SystemExit("The model returned invalid scores. Try a different input or model artifact.")
 
