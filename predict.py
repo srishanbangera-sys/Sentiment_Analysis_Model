@@ -15,6 +15,13 @@ if not text:
     raise SystemExit("Please enter a non-empty sentence.")
 
 ARTIFACTS_DIR = Path(__file__).resolve().parent
+required_artifacts = ("tokenizer.pkl", "emotion_mapping.pkl", "emotion_lstm_model.keras")
+missing_artifacts = [name for name in required_artifacts if not (ARTIFACTS_DIR / name).is_file()]
+if missing_artifacts:
+    raise SystemExit(
+        "Missing prediction artifacts: " + ", ".join(missing_artifacts)
+        + ". Place the matching files beside predict.py."
+    )
 
 
 # Import TensorFlow.
