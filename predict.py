@@ -127,6 +127,9 @@ if prediction.ndim != 2 or prediction.shape[0] != 1 or prediction.shape[1] == 0:
 if not all(isfinite(float(score)) for score in prediction[0]):
     raise SystemExit("The model returned invalid scores. Try a different input or model artifact.")
 
+if set(number_to_emotion) != set(range(prediction.shape[1])) or len(number_to_emotion) != len(emotion_to_number):
+    raise SystemExit("The model and emotion mapping do not match. Use artifacts from the same training run.")
+
 predicted_number = prediction.argmax(
     axis=1
 )[0]
