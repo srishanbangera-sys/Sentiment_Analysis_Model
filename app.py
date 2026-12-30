@@ -121,6 +121,11 @@ def home():
         )
 
 
+        unknown_token = tokenizer.word_index.get(tokenizer.oov_token)
+        if not any(token != unknown_token for token in sequence[0][:MAX_LENGTH]):
+            return "No recognized words in the sentence. Try different wording.", 400
+
+
         # ====================================================
         # PADDING
         # ====================================================
