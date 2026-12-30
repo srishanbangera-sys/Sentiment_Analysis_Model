@@ -5,6 +5,7 @@
 
 # Import Flask.
 # Flask is used to create our web application.
+from math import isfinite
 from pathlib import Path
 
 from flask import Flask, render_template, request
@@ -145,6 +146,18 @@ def home():
         # ====================================================
         # FIND PREDICTED EMOTION
         # ====================================================
+
+        # Reject incompatible artifacts before reporting an emotion or confidence.
+        if (
+            prediction.ndim != 2
+            or prediction.shape[0] != 1
+            or prediction.shape[1] == 0
+            or set(number_to_emotion) != set(range(prediction.shape[1]))
+            or len(number_to_emotion) != len(emotion_to_number)
+            or not all(isfinite(float(score)) and 0 <= score <= 1 for score in prediction[0])
+        ):
+            app.logger.error("Emotion model returned invalid or incompatible predictions.")
+            return "Prediction is temporarily unavailable. Check the model artifacts.", 503
 
         predicted_number = prediction.argmax(
             axis=1
